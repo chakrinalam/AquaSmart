@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const RiskZone = require('../models/RiskZone');
 const Complaint = require('../models/Complaint');
+const { protect, authorize } = require('../middleware/authMiddleware');
 
 // Get all risk zones with detailed analytics based on real complaint data
 router.get('/', async (req, res) => {
@@ -66,11 +67,7 @@ router.get('/', async (req, res) => {
                 complaintCount: stat.count,
                 riskLevel: riskLevel,
                 waterSupplyStatus: waterSupplyStatus,
-                population: Math.floor(Math.random() * 50000) + 10000, // Estimated population
-                coordinates: {
-                    latitude: 13.0827 + (Math.random() - 0.5) * 0.1,
-                    longitude: 80.2707 + (Math.random() - 0.5) * 0.1
-                },
+                // Coordinates and population are omitted until verified data is available.
                 complaintStats: {
                     count: stat.count,
                     highSeverity: stat.highSeverity,
@@ -157,7 +154,6 @@ router.get('/summary', async (req, res) => {
                 critical: highCount,
                 noSupply: criticalCount
             },
-            totalPopulation: complaintStats.length * 30000, // Estimated average
             totalComplaints: totalComplaints,
             activeAlerts: Math.ceil(totalPending / 5)
         };
@@ -239,7 +235,7 @@ router.get('/:areaName', async (req, res) => {
 });
 
 // Create or update risk zone
-router.post('/', async (req, res) => {
+router.post('/', protect, authorize('Admin'), async (req, res) => {
     try {
         const {
             areaName,
@@ -271,7 +267,7 @@ router.post('/', async (req, res) => {
 });
 
 // Add alert to risk zone
-router.post('/:areaName/alerts', async (req, res) => {
+router.post('/:areaName/alerts', protect, authorize('Admin', 'Authority'), async (req, res) => {
     try {
         const { type, severity, message } = req.body;
 
@@ -296,7 +292,7 @@ router.post('/:areaName/alerts', async (req, res) => {
 });
 
 // Resolve alert
-router.put('/:areaName/alerts/:alertId/resolve', async (req, res) => {
+router.put('/:areaName/alerts/:alertId/resolve', protect, authorize('Admin', 'Authority'), async (req, res) => {
     try {
         const riskZone = await RiskZone.findOne({ areaName: req.params.areaName });
         

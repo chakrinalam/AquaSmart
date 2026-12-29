@@ -1,135 +1,60 @@
-# 🌊 AquaSmart – Smart Water Management System
+# AquaSmart
 
-AquaSmart is an **IoT-based smart water management solution** designed to optimize water usage, improve efficiency, and enable real-time monitoring and control. It combines sensors, automation, and cloud connectivity to deliver a smarter and more sustainable water management system.
+AquaSmart is a community water issue reporting and response dashboard. Citizens submit reports, authorities track them, and NGOs can work on response tasks. The server uses Express, Socket.IO, and MongoDB through Mongoose.
 
----
+## Requirements
 
-## 🚀 Features
+- Node.js 18 or newer
+- MongoDB running locally or a MongoDB connection string
 
-* 🌡️ **Real-time Monitoring** – Track water parameters
-* ⚙️ **Automation** – Smart control based on conditions
-* 📱 **Remote Access** – Monitor/control via web interface
-* 🔔 **Alerts & Notifications** – Detect abnormal conditions
-* 📊 **Data Visualization** – Analyze usage trends
-* 💧 **Water Optimization** – Reduce wastage
+## Run locally
 
----
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` and set `JWT_SECRET`. Set `MONGODB_URI` if MongoDB is not at the local default.
+3. Start the app with `npm start` (or `npm run dev` while developing).
+4. Open `http://localhost:5000`.
 
-## 🧠 Problem Statement
+The default database is `water-crisis` on the local MongoDB server. `GET /api/health` reports whether the database connection is active.
 
-Traditional water systems suffer from:
+## Accounts and roles
 
-* Manual operation
-* Water wastage
-* Lack of real-time insights
+Public registration creates Citizen accounts only. Authority, NGO, and Admin accounts must be provisioned by an administrator through a trusted database or internal process. Do not expose privileged account creation publicly.
 
-AquaSmart solves this using **IoT + automation** for efficient water usage.
+To provision a privileged account after deployment, run the following from a trusted terminal with `MONGODB_URI` set to the deployed database and `JWT_SECRET` configured. Set a temporary `AQUASMART_PROVISION_PASSWORD` in that terminal, then run one command per account:
 
----
-
-## 💡 Solution
-
-The system integrates:
-
-* Sensors for real-time data
-* Microcontroller for processing
-* Server for communication
-* Web interface for monitoring
-
----
-
-## 🛠️ Tech Stack
-
-* **Backend:** Node.js
-* **Hardware:** Arduino / Sensors
-* **Frontend:** HTML, CSS, JavaScript
-* **Tools:** Git, GitHub
-
----
-
-## 🏗️ System Architecture
-
-```bash
-Sensors → Microcontroller → Node.js Server → Web Interface
+```sh
+npm run provision:user -- Authority "Authority User" authority@example.com
+npm run provision:user -- NGO "NGO User" ngo@example.com
+npm run provision:user -- Admin "System Admin" admin@example.com
 ```
 
----
+Use a unique strong password for each account, then clear `AQUASMART_PROVISION_PASSWORD` from the terminal environment. The command refuses to overwrite an existing account. After provisioning, users sign in through the deployed homepage and are redirected to their role dashboard.
 
-## ⚙️ Installation & Setup
+In PowerShell, enter the password without displaying it, run the command, and clear the temporary variable:
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/chakrinalam/AquaSmart.git
-cd AquaSmart
+```powershell
+$securePassword = Read-Host "Temporary account password" -AsSecureString
+$env:AQUASMART_PROVISION_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+npm run provision:user -- Authority "Authority User" authority@example.com
+Remove-Item Env:AQUASMART_PROVISION_PASSWORD
+Remove-Variable securePassword
 ```
 
-### 2. Install Dependencies
+## Project layout
 
-```bash
-npm install
-```
+- `server.js` — Express and Socket.IO server
+- `config/` — MongoDB and email setup
+- `models/` — Mongoose schemas
+- `routes/` — API endpoints
+- `middleware/` — authentication and role checks
+- `public/` — static pages, styles, and browser scripts
+- `seedRiskZones.js` — optional risk-zone seed utility
 
-### 3. Run the Application
+## Main API routes
 
-```bash
-node server.js
-```
+- `/api/auth` — registration, login, and password reset
+- `/api/complaints` — submit and manage water issue reports
+- `/api/risk-zones` — risk summaries and trends
+- `/api/stats` — authority and admin analytics
 
----
-
-## ▶️ Usage
-
-1. Start the server using:
-
-```bash
-node server.js
-```
-
-2. Open your browser and go to:
-
-```
-http://localhost:PORT
-```
-
-3. Monitor and control the system in real-time
-
----
-
-## 📌 Requirements
-
-* Node.js (v14 or above)
-* npm
-
----
-
-## 📸 Screenshots
-
-*Add screenshots of your project here (UI, hardware, etc.)*
-
----
-
-## 📈 Future Enhancements
-
-* 🤖 AI-based water prediction
-* 📱 Mobile app integration
-* 🏠 Smart home connectivity
-* 📊 Advanced analytics dashboard
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your branch (`git checkout -b feature-name`)
-3. Commit changes (`git commit -m 'Added feature'`)
-4. Push (`git push origin feature-name`)
-5. Open a Pull Request
-
----
-
-## 📜 License
-
-This project is licensed under the **MIT License**.
-
----
+The browser uses the same host for API calls, so local development does not require a hard-coded frontend API URL.

@@ -27,8 +27,12 @@ app.use((req, res, next) => {
     next();
 });
 
-// Serve frontend static files
-app.use(express.static('public'));
+// Serve frontend files relative to this project, regardless of the launch directory.
+app.use(express.static(require('path').join(__dirname, 'public')));
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', database: require('mongoose').connection.readyState === 1 ? 'connected' : 'disconnected' });
+});
 
 // Routes
 // TODO: Define routes here
@@ -36,6 +40,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/complaints', require('./routes/complaintRoutes'));
 app.use('/api/stats', require('./routes/statsRoutes'));
 app.use('/api/risk-zones', require('./routes/riskZoneRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
 // Socket.io Connection
 io.on('connection', (socket) => {

@@ -32,23 +32,9 @@ const UserSchema = new mongoose.Schema({
 
 // Hash password before saving
 UserSchema.pre('save', async function() {
-    console.log('Pre-save hook called');
-    console.log('Password modified:', this.isModified('password'));
-    
-    if (!this.isModified('password')) {
-        console.log('Password not modified, skipping hash');
-        return;
-    }
-    
-    console.log('Password modified, hashing...');
-    try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password, salt);
-        console.log('Password hashed successfully');
-    } catch (error) {
-        console.log('Error hashing password:', error);
-        throw error;
-    }
+    if (!this.isModified('password')) return;
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Match user password

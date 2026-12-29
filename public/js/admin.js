@@ -87,8 +87,61 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
+    const loadUsers = async () => {
+        const tbody = document.getElementById('adminUsersList');
+        tbody.innerHTML = '<tr><td colspan="4">Loading accounts…</td></tr>';
+        try {
+            const users = await apiCall('/users');
+            tbody.replaceChildren();
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="4">No accounts found.</td></tr>';
+                return;
+            }
+
+            users.forEach((account) => {
+                const row = document.createElement('tr');
+                [account.name, account.email, account.role, new Date(account.createdAt).toLocaleDateString()].forEach((value) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value || '';
+                    row.appendChild(cell);
+                });
+                tbody.appendChild(row);
+            });
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="4">Could not load accounts. Check your connection and try again.</td></tr>';
+        }
+    };
+
+    document.getElementById('createUserForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = document.getElementById('createUserButton');
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+        payload.email = payload.email.trim();
+        button.disabled = true;
+        button.textContent = 'Creating account…';
+
+        try {
+            const created = await apiCall('/users', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            form.reset();
+            showToast(`${created.role} account created for ${created.email}.`);
+            await Promise.all([loadUsers(), loadAdminDashboard()]);
+        } catch (error) {
+            // apiCall displays the server error in a toast.
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Create account';
+        }
+    });
+
+    document.getElementById('refreshUsersButton').addEventListener('click', loadUsers);
+
     // Load initial data
-    await loadAdminDashboard();
+    await Promise.all([loadAdminDashboard(), loadUsers()]);
 
     // Real-time Updates
     socket.on('new_complaint', () => { loadAdminDashboard(); showToast('New Complaint Reported'); });

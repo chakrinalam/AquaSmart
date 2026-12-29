@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loginForm.style.display = 'none';
         registerForm.style.display = 'block';
         document.getElementById('formTitle').innerText = 'Create Account';
-        document.getElementById('formSubtitle').innerText = 'Join the AquaSmart Network';
+        document.getElementById('formSubtitle').innerText = 'Create your citizen account to report local water issues.';
     });
 
     document.getElementById('showLogin')?.addEventListener('click', (e) => {
@@ -16,13 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
         registerForm.style.display = 'none';
         loginForm.style.display = 'block';
         document.getElementById('formTitle').innerText = 'Welcome Back';
-        document.getElementById('formSubtitle').innerText = 'Login to your centralized dashboard.';
+        document.getElementById('formSubtitle').innerText = 'Sign in to see updates and take action.';
     });
 
     // Login Handle
     loginForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('loginEmail').value;
+        const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
 
         try {
@@ -41,14 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
     registerForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('regName').value;
-        const email = document.getElementById('regEmail').value;
+        const email = document.getElementById('regEmail').value.trim();
         const password = document.getElementById('regPassword').value;
-        const role = document.getElementById('regRole').value;
 
         try {
             const data = await apiCall('/auth/register', {
                 method: 'POST',
-                body: JSON.stringify({ name, email, password, role })
+                body: JSON.stringify({ name, email, password })
             });
 
             handleAuthSuccess(data);

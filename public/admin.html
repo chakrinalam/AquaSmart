@@ -34,6 +34,51 @@
                 <canvas id="usersChart" width="400" height="200"></canvas>
             </div>
         </div>
+
+        <section class="panel user-management" aria-labelledby="userManagementTitle">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ACCESS CONTROL</span>
+                    <h2 id="userManagementTitle">Manage portal accounts</h2>
+                    <p>Create Authority, NGO, or Admin accounts. New users can sign in at the main AquaSmart page.</p>
+                </div>
+            </div>
+
+            <form id="createUserForm" class="user-create-form">
+                <div class="form-group">
+                    <label for="newUserName">Full name</label>
+                    <input id="newUserName" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label for="newUserEmail">Email address</label>
+                    <input id="newUserEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="newUserRole">Portal role</label>
+                    <select id="newUserRole" name="role" required>
+                        <option value="Authority">Authority</option>
+                        <option value="NGO">NGO</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newUserPassword">Temporary password</label>
+                    <input id="newUserPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+                </div>
+                <button class="btn create-user-button" id="createUserButton" type="submit">Create account</button>
+            </form>
+
+            <div class="user-list-heading">
+                <h3>Existing accounts</h3>
+                <button type="button" class="btn btn-secondary refresh-users" id="refreshUsersButton">Refresh list</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+                    <tbody id="adminUsersList"><tr><td colspan="4">Loading accounts…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <script src="js/api.js"></script>

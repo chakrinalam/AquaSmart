@@ -5,26 +5,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AquaSmart | Water Crisis Prediction</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <div class="toast-container" id="toastContainer"></div>
 
-    <div class="glass-container" id="authBox">
-        <h1 id="formTitle">Welcome Back</h1>
-        <p style="text-align: center; margin-bottom: 30px;" id="formSubtitle">Login to your centralized dashboard.</p>
+    <main class="auth-layout">
+      <section class="auth-intro" aria-label="About AquaSmart">
+        <a class="brand" href="index.html"><span class="brand-mark">A</span> AquaSmart</a>
+        <div class="intro-copy">
+          <span class="eyebrow">COMMUNITY WATER RESPONSE</span>
+          <h1>Every report helps<br>protect <em>our water.</em></h1>
+          <p>Bring local water concerns into view. Report issues, follow progress, and help your community respond.</p>
+        </div>
+        <div class="intro-foot"><span class="pulse-dot"></span> One community. Clearer action.</div>
+      </section>
+      <section class="glass-container" id="authBox">
+        <div class="form-heading"><span class="eyebrow">YOUR COMMUNITY DASHBOARD</span>
+        <h2 id="formTitle">Welcome back</h2>
+        <p id="formSubtitle">Sign in to see updates and take action.</p></div>
 
         <!-- Login Form -->
         <form id="loginForm">
             <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="loginEmail" required placeholder="Enter your email">
+                <label for="loginEmail">Email address</label>
+                <input type="email" id="loginEmail" autocomplete="email" required placeholder="you@example.com">
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPassword" required placeholder="Enter your password">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Enter your password">
             </div>
             <button type="submit" class="btn">Login</button>
             <p style="text-align: center; margin-top: 15px;">
@@ -38,32 +48,27 @@
         <!-- Register Form (Hidden by Default) -->
         <form id="registerForm" style="display: none;">
             <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="regName" required placeholder="Enter full name">
+                <label for="regName">Full name</label>
+                <input type="text" id="regName" autocomplete="name" required maxlength="80" placeholder="Your name">
             </div>
             <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="regEmail" required placeholder="Enter email address">
+                <label for="regEmail">Email address</label>
+                <input type="email" id="regEmail" autocomplete="email" required placeholder="you@example.com">
             </div>
             <div class="form-group">
-                <label>Role</label>
-                <select id="regRole" required>
-                    <option value="Citizen">Citizen</option>
-                    <option value="Authority">Authority</option>
-                    <option value="NGO">NGO</option>
-                    <option value="Admin">Admin</option>
-                </select>
+                <input type="hidden" id="regRole" value="Citizen">
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="regPassword" required placeholder="Create a password">
+                <label for="regPassword">Password</label>
+                <input type="password" id="regPassword" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
             </div>
             <button type="submit" class="btn">Register</button>
             <p style="text-align: center; margin-top: 20px;">
                 Already have an account? <a href="#" id="showLogin" style="color: var(--primary);">Login Here</a>
             </p>
         </form>
-    </div>
+      </section>
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>

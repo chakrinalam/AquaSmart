@@ -1,10 +1,13 @@
 {
-  "name": "13-4-26",
+  "name": "aquasmart",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed:risk-zones": "node seedRiskZones.js",
+    "provision:user": "node scripts/provision-user.js"
   },
   "keywords": [],
   "author": "",
@@ -13,7 +16,6 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "crypto": "^1.0.1",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",

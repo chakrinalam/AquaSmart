@@ -9,7 +9,12 @@ const User = require('../models/User');
 // @access Private (Citizen)
 router.post('/', protect, authorize('Citizen'), async (req, res) => {
     try {
-        const { areaName, severityLevel, description } = req.body;
+        const areaName = req.body.areaName?.trim();
+        const { severityLevel } = req.body;
+        const description = req.body.description?.trim();
+        if (!areaName || areaName.length > 120 || !description || description.length > 2000 || !['Low', 'Moderate', 'High'].includes(severityLevel)) {
+            return res.status(400).json({ message: 'Enter an area, a description under 2,000 characters, and a valid severity level' });
+        }
         const complaint = await Complaint.create({
             citizenId: req.user._id,
             areaName,
@@ -53,6 +58,12 @@ router.get('/', protect, async (req, res) => {
 router.put('/:id/status', protect, authorize('Authority', 'NGO'), async (req, res) => {
     try {
         const { status, assignedTo } = req.body;
+        if (status && !['Pending', 'Assigned', 'In Progress', 'Resolved'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid complaint status' });
+        }
+        if (assignedTo && req.user.role !== 'Authority') {
+            return res.status(403).json({ message: 'Only authorities can assign complaints' });
+        }
         const complaint = await Complaint.findById(req.params.id);
         
         if (!complaint) {
@@ -60,7 +71,11 @@ router.put('/:id/status', protect, authorize('Authority', 'NGO'), async (req, re
         }
         
         if (status) complaint.status = status;
-        if (assignedTo) complaint.assignedTo = assignedTo;
+        if (assignedTo) {
+            const assignee = await User.findById(assignedTo);
+            if (!assignee || assignee.role !== 'NGO') return res.status(400).json({ message: 'Assignee must be a registered NGO' });
+            complaint.assignedTo = assignee._id;
+        }
         
         await complaint.save();
         

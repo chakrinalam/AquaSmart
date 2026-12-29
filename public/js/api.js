@@ -1,10 +1,16 @@
-const API_URL = 'http://localhost:5000/api';
+const API_URL = `${window.location.origin}/api`;
 
 const showToast = (message, type = 'success') => {
-    const container = document.getElementById('toastContainer');
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
     const toast = document.createElement('div');
     toast.className = 'toast';
-    toast.style.borderLeftColor = type === 'error' ? 'var(--accent)' : 'var(--primary)';
+    if (type === 'error') toast.classList.add('error');
     toast.innerText = message;
     
     container.appendChild(toast);
@@ -30,10 +36,10 @@ const apiCall = async (endpoint, options = {}) => {
             headers
         });
         
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         
         if (!response.ok) {
-            throw new Error(data.message || 'Something went wrong');
+            throw new Error(data.message || `Request failed (${response.status})`);
         }
         
         return data;

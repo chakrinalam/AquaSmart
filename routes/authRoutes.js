@@ -6,21 +6,26 @@ const crypto = require('crypto');
 const sendEmail = require('../config/email');
 
 const generateToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET || 'secret123', {
+    return jwt.sign({ id }, process.env.JWT_SECRET, {
         expiresIn: '30d'
     });
 };
 
 // @route POST /api/auth/register
 router.post('/register', async (req, res) => {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
     try {
-        const userExists = await User.findOne({ email });
+        if (!name?.trim() || !email?.trim() || typeof password !== 'string' || password.length < 8) {
+            return res.status(400).json({ message: 'Name, valid email, and a password of at least 8 characters are required' });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        const userExists = await User.findOne({ email: normalizedEmail });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
         }
         
-        const user = await User.create({ name, email, password, role });
+        // Public registration must never grant privileged roles.
+        const user = await User.create({ name: name.trim(), email: normalizedEmail, password, role: 'Citizen' });
         
         if (user) {
             res.status(201).json({
@@ -42,7 +47,7 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
     const { email, password } = req.body;
     try {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email?.trim().toLowerCase() });
         
         if (user && (await user.matchPassword(password))) {
             res.json({
