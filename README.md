@@ -1,60 +1,48 @@
 # AquaSmart
 
-AquaSmart is a community water issue reporting and response dashboard. Citizens submit reports, authorities track them, and NGOs can work on response tasks. The server uses Express, Socket.IO, and MongoDB through Mongoose.
+AquaSmart lets people report water issues and track how authorities and NGOs respond. It uses Express, MongoDB, and Socket.IO.
 
 ## Requirements
 
-- Node.js 18 or newer
-- MongoDB running locally or a MongoDB connection string
+- Node.js and npm
+- MongoDB running locally, or a MongoDB Atlas connection string
 
-## Run locally
+## Run the app
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `JWT_SECRET`. Set `MONGODB_URI` if MongoDB is not at the local default.
-3. Start the app with `npm start` (or `npm run dev` while developing).
-4. Open `http://localhost:5000`.
+1. Open a terminal in this project folder.
+2. Install the packages:
 
-The default database is `water-crisis` on the local MongoDB server. `GET /api/health` reports whether the database connection is active.
+   ```sh
+   npm install
+   ```
 
-## Accounts and roles
+3. Copy `.env.example` to `.env`. Set `MONGODB_URI` to your database connection string and set a private `JWT_SECRET`.
+4. Start the server:
 
-Public registration creates Citizen accounts only. Authority, NGO, and Admin accounts must be provisioned by an administrator through a trusted database or internal process. Do not expose privileged account creation publicly.
+   ```sh
+   npm start
+   ```
 
-To provision a privileged account after deployment, run the following from a trusted terminal with `MONGODB_URI` set to the deployed database and `JWT_SECRET` configured. Set a temporary `AQUASMART_PROVISION_PASSWORD` in that terminal, then run one command per account:
+5. Open [http://localhost:5000](http://localhost:5000).
 
-```sh
-npm run provision:user -- Authority "Authority User" authority@example.com
-npm run provision:user -- NGO "NGO User" ngo@example.com
-npm run provision:user -- Admin "System Admin" admin@example.com
-```
+For development with automatic server restarts, run `npm run dev` instead of `npm start`.
 
-Use a unique strong password for each account, then clear `AQUASMART_PROVISION_PASSWORD` from the terminal environment. The command refuses to overwrite an existing account. After provisioning, users sign in through the deployed homepage and are redirected to their role dashboard.
+## Accounts
 
-In PowerShell, enter the password without displaying it, run the command, and clear the temporary variable:
+Public signup creates Citizen accounts. Create the first Admin in PowerShell by entering a password without displaying it. Replace the sample name and email with your own:
 
 ```powershell
-$securePassword = Read-Host "Temporary account password" -AsSecureString
+$securePassword = Read-Host "Admin password" -AsSecureString
 $env:AQUASMART_PROVISION_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
-npm run provision:user -- Authority "Authority User" authority@example.com
+npm run provision:user -- Admin "Full Name" admin@example.com
 Remove-Item Env:AQUASMART_PROVISION_PASSWORD
 Remove-Variable securePassword
 ```
 
-## Project layout
+The command uses the MongoDB connection in `.env` and requires a password of at least 8 characters. After signing in as Admin, create Authority and NGO accounts from the Admin dashboard.
 
-- `server.js` — Express and Socket.IO server
-- `config/` — MongoDB and email setup
-- `models/` — Mongoose schemas
-- `routes/` — API endpoints
-- `middleware/` — authentication and role checks
-- `public/` — static pages, styles, and browser scripts
-- `seedRiskZones.js` — optional risk-zone seed utility
+## Optional
 
-## Main API routes
-
-- `/api/auth` — registration, login, and password reset
-- `/api/complaints` — submit and manage water issue reports
-- `/api/risk-zones` — risk summaries and trends
-- `/api/stats` — authority and admin analytics
-
-The browser uses the same host for API calls, so local development does not require a hard-coded frontend API URL.
+- `EMAIL_USER` and `EMAIL_PASS` enable password reset emails.
+- `npm run seed:risk-zones` runs the optional risk-zone seed utility.
+- `GET /api/health` reports whether the app can reach MongoDB.
