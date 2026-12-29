@@ -27,6 +27,17 @@ AquaSmart lets people report water issues and track how authorities and NGOs res
 
 For development with automatic server restarts, run `npm run dev` instead of `npm start`.
 
+## Deploy to Vercel
+
+Import the repository into Vercel with the project root set to this folder. The
+`api/index.js` function and `vercel.json` rewrite send `/api/*` requests to the
+Express API. In the Vercel project settings, add `MONGODB_URI` and `JWT_SECRET`
+as environment variables, then redeploy. `MONGODB_URI` must point to a MongoDB
+deployment reachable from Vercel (for example, MongoDB Atlas).
+
+The API works on Vercel, but Socket.IO requires a persistent server and is not
+available in the serverless deployment. Local `npm start` still runs Socket.IO.
+
 ## Accounts
 
 Public signup creates Citizen accounts. Create the first Admin in PowerShell by entering a password without displaying it. Replace the sample name and email with your own:
